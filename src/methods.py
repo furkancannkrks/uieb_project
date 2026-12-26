@@ -244,7 +244,7 @@ def single_methods() -> dict[str, list[dict]]:
 CS_PERCENTILES = [(0.2, 99.8), (0.5, 99.5), (1.0, 99.0), (2.0, 98.0)]
 GAMMAS = [0.85, 0.90, 0.95, 1.05, 1.10]  # 0.85 kept as reference to the pre-test
 LAPLACIAN_ALPHAS = [0.05, 0.10, 0.15]
-SAT_FACTORS = [0.90, 0.95, 1.05, 1.10]
+SAT_FACTORS = [0.80, 0.85, 0.90, 0.95, 1.05, 1.10]
 
 
 def cs_grid() -> list[list[dict]]:

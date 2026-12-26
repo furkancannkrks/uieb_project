@@ -390,20 +390,25 @@ def write_summary(out_dir, args, tune, test, full, grid_rows, greedy_log, cs_bes
     if den:
         dtxt = "; ".join(f"{r['Method'].split(' -> ')[0] if 'before' in r['Position'] else r['Method'].split(' -> ')[-1]}"
                          f" ({r['Position']}): {r['dPSNR_vs_Ref']:+.3f} dB / {r['dSSIM_vs_Ref']:+.4f}" for r in den)
-        n_pos = sum(1 for r in den if r["dPSNR_vs_Ref"] > 0 and r["dSSIM_vs_Ref"] > 0)
+        n_pass = sum(1 for r in den if r["Passes_Rule"] == "yes")
         best_d = max(den, key=lambda r: r["Score_J"])
-        if n_pos == 0:
-            verdict = ("Hiçbir yumuşatma varyantı CS*'yi geçemedi; hepsi özellikle SSIM'i düşürdü. UIEB referansları "
-                       "12 farklı iyileştirme yönteminin (ör. Dive+ gibi ticari uygulamalar) çıktılarından gönüllülerce "
-                       "seçildiğinden ince doku/kum/bitki detaylarını koruyan, hatta vurgulayan görüntülerdir; ham "
-                       "görüntülerde baskın bir rastgele gürültü olmadığı için gürültü giderme yalnızca yapısal detayı "
-                       "siler ve SSIM'in yapı terimini cezalandırır.")
+        if n_pass == 0:
+            verdict = "Hiçbir gürültü giderme varyantı CS*'yi ve seçim eşiklerini geçemedi (özellikle SSIM belirgin düştü)."
         else:
-            verdict = f"{n_pos} varyant hem PSNR hem SSIM'i artırdı."
-        L.append(f"4. **Denoising (CS öncesi vs. sonrası, tuning, CS*'ye göre Δ)**: {dtxt}. {verdict} En az zararlı "
-                 f"varyant: `{best_d['Method']}` ({best_d['Position']}). CS öncesi yumuşatma genelde daha zararlıdır: "
-                 "ham görüntüde özellikle kırmızı kanalın dinamik aralığı çok dar olduğundan sabit bir filtre gücü "
-                 "göreli olarak çok daha güçlü etki eder ve ardından gelen germe bu kaybı büyütür.")
+            verdict = f"{n_pass} varyant seçim eşiğini geçti."
+        L.append(
+            f"4. **Denoising (CS öncesi vs. sonrası, tuning, CS*'ye göre Δ)**: {dtxt}. {verdict} "
+            "Gürültü gidermenin kaybettirmesinin iki temel teknik nedeni vardır: "
+            "(a) UIEB ham görüntülerindeki ana bozulma sensör gürültüsü değil, suyun dalga boyuna bağlı renk soğurulması "
+            "ve kontrast kaybıdır; dolayısıyla Gaussian, Median ve NLM gibi uzamsal yumuşatma filtreleri gürültü yerine "
+            "gerçek doku detaylarını (kum, mercan, bitki) bulanıklaştırarak özellikle SSIM'in yapı terimini düşürür; "
+            "(b) UIEB referansları (GT) fiziksel çekim değil, 12 farklı iyileştirme algoritmasının (ör. Dive+) "
+            "insan seçimli çıktılarıdır ve bazı GT'lerdeki `Dive+` filigranı fark haritalarında (`|GT − Çıktı|`) lokal hata "
+            "olarak görünmektedir. "
+            f"Aile içi en az kaybettiren varyant `{best_d['Method']}` ({best_d['Position']}) olmuştur; CS öncesi yumuşatma, "
+            "ham görüntüde dinamik aralığı çok dar olan (özellikle kırmızı) kanallarda sabit filtre gücünün göreli olarak "
+            "daha fazla detay silmesi ve ardından gelen germenin bu kaybı büyütmesi nedeniyle daha zararlıdır."
+        )
     sat = [r for r in grid_rows if r["Stage"] == "B2_family" and r["Family"] == "Saturation"]
     shp = [r for r in grid_rows if r["Stage"] == "B2_family" and r["Family"] == "Sharpen"]
     if sat and shp:

@@ -124,8 +124,12 @@ def plot_ablation(stages: list[dict], path: Path, subset_label: str) -> None:
                 ref = vals[main[main.index(i) - 1]] if i in main else vals[main[-1]]
                 d = v - ref
                 txt += f"\n({d:+.2f})" if key == "psnr" else f"\n({d:+.4f})"
-            ax.text(i, v + span * 0.02, txt, ha="center", va="bottom", fontsize=7.5)
-        ax.set_ylim(vals.min() - span * 0.35, vals.max() + span * 0.3)
+            steep_next = (i in main and main.index(i) + 1 < len(main)
+                          and vals[main[main.index(i) + 1]] - v > 0.25 * span)
+            tx = i - 0.06 if steep_next else i
+            ha = "right" if steep_next else "center"
+            ax.text(tx, v + span * 0.035, txt, ha=ha, va="bottom", fontsize=7.5)
+        ax.set_ylim(vals.min() - span * 0.35, vals.max() + span * 0.36)
         ax.set_xticks(x)
         ax.set_xticklabels(labels, fontsize=7.5, rotation=20, ha="right")
         ax.set_ylabel("Mean PSNR (dB)" if key == "psnr" else "Mean SSIM")
@@ -137,9 +141,10 @@ def plot_ablation(stages: list[dict], path: Path, subset_label: str) -> None:
     if any(s["kind"] == "rejected" for s in stages):
         handles.append(Patch(facecolor=kind_color["rejected"], hatch="//", edgecolor="black",
                              label="Best multi-stage candidate (rejected on tuning)"))
-    axes[1].legend(handles=handles, fontsize=7.5, loc="lower right")
     fig.suptitle(f"Pipeline ablation: Baseline → CS → … → Final ({subset_label}); deltas vs. previous stage")
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.legend(handles=handles, loc="lower center", ncol=len(handles),
+               fontsize=8, frameon=False, bbox_to_anchor=(0.5, 0.0))
     _save(fig, path)
 
 
@@ -204,6 +209,8 @@ def plot_rgb_vs_lab(fname: str, path: Path) -> None:
         lab = cv2.cvtColor(im, cv2.COLOR_RGB2LAB).astype(np.float32)
         _hist_lines(axes[1, j], im, ymax=ymax * 1.15,
                     title=f"mean a*={lab[..., 1].mean() - 128:+.1f}, b*={lab[..., 2].mean() - 128:+.1f}")
+    axes[1, 0].legend(handles=[Patch(color=c, label=n) for c, n in zip(CH_COLORS, ("R", "G", "B"))],
+                      fontsize=7.5, loc="upper right")
     fig.suptitle(f"RGB vs. CIE Lab (L) histogram equalization – colour shift ({fname}); dotted = channel means")
     fig.tight_layout()
     _save(fig, path)

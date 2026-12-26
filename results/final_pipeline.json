@@ -1,0 +1,102 @@
+{
+  "name": "RGB_CS(0.5,99.5) -> HSV_Sat(x0.85)",
+  "steps": [
+    {
+      "op": "cs",
+      "params": {
+        "low": 0.5,
+        "high": 99.5
+      },
+      "slot": 10
+    },
+    {
+      "op": "hsv_sat",
+      "params": {
+        "factor": 0.85
+      },
+      "slot": 40
+    }
+  ],
+  "cs_star": [
+    {
+      "op": "cs",
+      "params": {
+        "low": 0.5,
+        "high": 99.5
+      },
+      "slot": 10
+    }
+  ],
+  "family_best": {
+    "Gamma": {
+      "op": "lab_gamma",
+      "params": {
+        "gamma": 0.95
+      },
+      "slot": 30
+    },
+    "Sharpen": {
+      "op": "lab_laplacian",
+      "params": {
+        "alpha": 0.05
+      },
+      "slot": 50
+    },
+    "Denoise": {
+      "op": "nlm",
+      "params": {
+        "h": 3.0,
+        "h_color": 3.0,
+        "template": 7,
+        "search": 21
+      },
+      "slot": 20
+    },
+    "Saturation": {
+      "op": "hsv_sat",
+      "params": {
+        "factor": 0.85
+      },
+      "slot": 40
+    }
+  },
+  "accepted_chain": [
+    [
+      {
+        "op": "cs",
+        "params": {
+          "low": 0.5,
+          "high": 99.5
+        },
+        "slot": 10
+      },
+      {
+        "op": "hsv_sat",
+        "params": {
+          "factor": 0.85
+        },
+        "slot": 40
+      }
+    ]
+  ],
+  "best_multi_stage_candidate": [
+    {
+      "op": "cs",
+      "params": {
+        "low": 0.5,
+        "high": 99.5
+      },
+      "slot": 10
+    },
+    {
+      "op": "hsv_sat",
+      "params": {
+        "factor": 0.85
+      },
+      "slot": 40
+    }
+  ],
+  "seed": 42,
+  "n_tune": 150,
+  "n_test": 740
+}
